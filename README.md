@@ -1,9 +1,5 @@
 # Live Meeting Context
 
-> Working title. This is a **design** repository: it lays out the problem, the vision and the options, without building anything yet. Draft of 2026-12-21.
->
-> This page needs no technical background. The technical details and usage examples live in the `architecture/` folder.
-
 ## The idea in one sentence
 
 **What is said in a meeting is automatically available in your conversation with an AI assistant**, on top of everything that was already known before the meeting.
@@ -14,7 +10,7 @@ For example, in the middle of a client call, you type in the chat:
 
 The assistant answers with the *entire current meeting* already in context: what was said five minutes ago, who said it, and what the earlier meetings and emails with this client say. You explain nothing, you paste nothing, and you never leave the call.
 
-![The concept: an assistant that knows the context from before and during the meeting](architecture/diagrams/concept.svg)
+![The concept: an assistant that knows the context from before and during the meeting](architecture/diagrams/concept.png)
 
 ## The problem
 
@@ -42,7 +38,7 @@ There are two ways to do this. They work differently and can be combined:
 | What you get | An answer on demand | Suggestions as the meeting unfolds |
 | Main risk | None, as long as you don't ask | Becoming chatty and getting ignored |
 
-![Reactive and proactive: one shared foundation, two triggers](architecture/diagrams/reactive-vs-proactive.svg)
+![Reactive and proactive: one shared foundation, two triggers](architecture/diagrams/reactive-vs-proactive.png)
 
 Both rest on the same base: capture the meeting, turn it into text, link it to what was known before. The proactive variant comes on top, once the first one has proven itself. Details in `architecture/05-triggers-and-proactivity.md`.
 
@@ -88,4 +84,4 @@ The full list is in `architecture/08-open-questions.md`.
 | `architecture/07-rights-and-privacy.md` | Consent, access rights, data |
 | `architecture/08-open-questions.md` | What is still to settle, roadmap |
 | `architecture/09-usage-examples.md` | Usage examples, kept apart |
-| `architecture/diagrams/` | Sources (`.mmd`) and images (`.svg`) of the diagrams |
+| `architecture/diagrams/` | Sources (`.mmd`) and images (`.png`) of the diagrams |

@@ -4,7 +4,7 @@ Technical part. For the problem and the vision in plain language, see `README.md
 
 ## Diagram
 
-![Flow of a meeting: preparation before, capture and transcription during, delivery of what is new to the agent](diagrams/meeting-flow.svg)
+![Flow of a meeting: preparation before, capture and transcription during, delivery of what is new to the agent](diagrams/meeting-flow.png)
 
 Diagram sources: `diagrams/` folder (Mermaid format, also readable directly on GitHub).
 

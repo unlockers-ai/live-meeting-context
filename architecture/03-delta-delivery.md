@@ -2,7 +2,7 @@
 
 The central question: how does the agent get **what was said since its last message**, without duplicates, without paying several times for the same words, and without the user's question being drowned under thousands of words?
 
-![Sequence: the hook asks the server what is new before each message](diagrams/delta-delivery.svg)
+![Sequence: the hook asks the server what is new before each message](diagrams/delta-delivery.png)
 
 Example sequence with the retained option (cursor server + hook). The cursor advances with each question; with nothing new, the question goes out alone.
 

@@ -4,7 +4,7 @@ To be handled after the reactive mode. Here, the agent decides on its own to off
 
 ## Two distinct patterns
 
-![Reactive and proactive: a common foundation, two triggers](diagrams/reactive-vs-proactive.svg)
+![Reactive and proactive: a common foundation, two triggers](diagrams/reactive-vs-proactive.png)
 
 | | Reactive (the base project) | Proactive (variant) |
 |---|---|---|
