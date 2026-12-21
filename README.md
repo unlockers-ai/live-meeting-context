@@ -43,10 +43,10 @@ There are two ways to do this. They work differently and can be combined:
 
 | | This project: the user initiates | Variant: the proactive assistant |
 |---|---|---|
-| Who triggers it? | The user asks a question | The assistant listens continuously and takes the initiative |
+| Who triggers it? | The user asks a question | The assistant listens continuously and proposes suggestions on its own |
 | Meeting context | Added at the moment of the question | Followed continuously, with no action from the user |
-| What you get | An answer on demand | Suggestions as the meeting unfolds |
-| Main risk | None, as long as you don't ask | Becoming chatty and getting ignored |
+| What you get | An answer on demand | Suggestions in a separate chat window, as the meeting unfolds |
+| Main risk | None, as long as you don't ask | Showing too many suggestions and getting ignored |
 
 ![Reactive and proactive: one shared foundation, two triggers](architecture/diagrams/reactive-vs-proactive.png)
 
@@ -59,7 +59,7 @@ Both rest on the same base: capture the meeting, turn it into text, link it to w
 - **It admits when it doesn't know.**
 - **Nobody is invited into the meeting.** No bot in the participant list: listening happens next to the call, not inside it.
 - **One shared foundation for all meetings.**
-- **Later, and in moderation**, the assistant may take the initiative. It then stays silent almost all the time, and never speaks out loud while you are presenting.
+- **Later, and in moderation**, the assistant may offer suggestions on its own. It never interrupts: suggestions appear in a separate chat window that only you see, nobody else in the meeting does, and it never speaks out loud. Most of the time it shows nothing.
 
 ## How we build it, step by step
 
@@ -89,7 +89,7 @@ The full list is in `architecture/08-open-questions.md`.
 | `architecture/02-transcription.md` | How to turn audio into text in real time |
 | `architecture/03-delta-delivery.md` | How to give the assistant only what is new, without drowning it |
 | `architecture/04-session-preparation.md` | From the invitation to an assistant that is already informed |
-| `architecture/05-triggers-and-proactivity.md` | When the assistant should speak up |
+| `architecture/05-triggers-and-proactivity.md` | When the assistant should offer a suggestion |
 | `architecture/06-state-of-the-art.md` | Existing products, concrete cases, sources |
 | `architecture/07-rights-and-privacy.md` | Consent, access rights, data |
 | `architecture/08-open-questions.md` | What is still to settle, roadmap |

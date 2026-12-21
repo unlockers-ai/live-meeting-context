@@ -9,11 +9,11 @@ flowchart TB
     R1(["🙋 You ask a question"]) --> R2["Whatever is new in the meeting<br/>is added to your question"]
     R2 --> R3["✅ <b>Answer on demand</b><br/><small>with sources</small>"]
   end
-  subgraph PROACT["Proactive: it listens and speaks up"]
+  subgraph PROACT["Proactive: it listens and suggests"]
     direction TB
-    P1["👂 Listens continuously"] --> P2{"Worth<br/>interrupting?"}
-    P2 -->|"yes"| P3["💡 <b>Suggestion on screen</b><br/><small>with source</small>"]
-    P2 -->|"no"| P4["🤫 Stays quiet"]
+    P1["👂 Listens continuously"] --> P2{"Worth<br/>suggesting?"}
+    P2 -->|"yes"| P3["💡 <b>Suggestion in a separate chat window</b><br/><small>only you see it, with source</small>"]
+    P2 -->|"no"| P4["🤫 Shows nothing"]
   end
   COMMON ==>|"built first"| REACT
   COMMON -.->|"added later"| PROACT

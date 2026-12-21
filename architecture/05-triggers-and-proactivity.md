@@ -11,7 +11,7 @@ To be handled after the reactive mode. Here, the agent decides on its own to off
 | Initiative | The user sends a message | An agent listens permanently |
 | Transcribed context | Injected when the message is sent (see `03`) | Followed continuously by the agent, without user action |
 | Model triggering | With each user message | On signals (question detected, name mentioned, commitment...), with a relevance filter |
-| Output | Answer in the session | Cards or suggestions on a side screen |
+| Output | Answer in the session | Suggestions in a separate chat window, visible only to the user |
 
 The two can be combined: same capture, same transcription, same prepared context (components 1, 2, 4). What differs is the trigger: a user message on one side, a watching agent on the other. The proactive pattern assumes a process that runs continuously and decides when to call the model, whereas the reactive pattern calls the model only on request.
 
@@ -22,12 +22,12 @@ These items come from articles and public feedback read during the exploration; 
 - **Stay silent almost all the time.** A developer reports that, when his tool waited five seconds and offered up to five suggestions, only 47% of people read them. Once people skim alerts, the one that mattered gets skimmed too. One suggestion at a time, when the context has really changed.
 - **Do not call the model on every sentence.** Accumulate context and trigger on signals.
 - **Speed.** In customer support, agents expect the suggestion in under half a second, otherwise they search by hand. Someone advises sacrificing a bit of nice wording to save time.
-- **Only truly interrupt for a likely and costly error.** The rest stays discreet on screen.
+- **Never interrupt.** Suggestions go to a separate window that only the user sees; even a likely and costly error is shown there, not announced. The rest stays discreet.
 
 ## Passive mode and active mode
 
 - **Passive**: a checklist that ticks itself silently (closing points, qualification questions). Closed list, always visible; what remains unticked is visible ten minutes before the end.
-- **Active**: a card that appears only on a specific trigger.
+- **Active**: a suggestion that appears in the separate window only on a specific trigger.
 
 ## Generic triggers (independent of the meeting type)
 
@@ -49,7 +49,7 @@ Proposal: start with 1 and 2, which are easy to judge.
 
 ## Output
 
-No voice while you are presenting. Suggestions appear on a side screen or in a panel. Variant: a secondary screen or a discreet window.
+No voice, and nothing shared with the meeting. Suggestions appear in a separate chat window, on a side screen or a secondary screen, that **only the user sees**: no other participant sees it, and it never interrupts the meeting.
 
 ## Badly transcribed names
 
