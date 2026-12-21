@@ -2,6 +2,8 @@
 
 Goal: get a stream containing **the other voices and mine**, without depending on any action by the meeting host.
 
+**The capture method is interchangeable. The only hard constraint is that it must be a live stream**: audio that reaches the transcriber continuously while the meeting is going on, not a recording delivered afterwards. Anything that produces such a stream fits, and the rest of the pipeline does not care how it was obtained. Because the capture runs in parallel with the call, it is independent of the meeting software.
+
 ## Why this is an issue
 
 On a Mac, an application cannot listen to what comes out of the speakers by default. In a video call you therefore only have your own microphone, not the other people's voices, unless you capture the system sound.
@@ -24,7 +26,7 @@ On a Mac, an application cannot listen to what comes out of the speakers by defa
 
 ## Recommendation
 
-Start with **A + C**: the Mac's system sound for video calls and desk calls, the microphone (Mac or phone) for in-person meetings. The Twilio relay only for calls where the assistance is worth a few cents per minute. The pendant remains a later convenience.
+Since any streaming source will do, the options below are interchangeable. To start, **A + C**: the Mac's system sound for video calls and desk calls, the microphone (Mac or phone) for in-person meetings. The Twilio relay only for calls where the assistance is worth a few cents per minute. The pendant remains a later convenience.
 
 ## To verify
 

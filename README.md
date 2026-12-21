@@ -29,7 +29,7 @@ This is a building block, not a closed product: you start a session, and it bene
 
 ## The two key ideas
 
-**1. It listens from your own computer, in parallel with the meeting.** The audio is captured on your machine (system sound plus microphone), next to the call, not inside it. So it works with **any meeting software**: Meet, Teams, Zoom, a phone call, even a room microphone. No plugin, no integration with each vendor, and nobody to invite. Details in [`architecture/01-audio-capture.md`](architecture/01-audio-capture.md).
+**1. It listens in parallel with the meeting, by any means, as long as it streams.** The audio is captured next to the call, not inside it, so it works with **any meeting software**: Meet, Teams, Zoom, a phone call, an in-person meeting. No plugin, no integration with each vendor. How the sound is captured does not matter (the Mac's system sound plus microphone, a virtual sound card, a phone relay, a room microphone, a pendant). **The only constraint is that the audio arrives as a live stream**, so it can be transcribed while the meeting is still going on. Details in [`architecture/01-audio-capture.md`](architecture/01-audio-capture.md).
 
 **2. A hook and an MCP server bring only what is new into the chat.** Before each message you send, a small hook asks a transcription server (exposed over MCP) "what was said since my last message?". The server remembers where each conversation stopped, so the assistant receives only the new part, tagged as meeting context and placed after your question. No duplicates, no repeated cost, and your question never gets drowned in a wall of transcript. If nothing was said, the message goes out unchanged.
 
@@ -57,7 +57,7 @@ Both rest on the same base: capture the meeting, turn it into text, link it to w
 - **You ask the question, the assistant already has the context.**
 - **It cites its sources**, so you can check in one click.
 - **It admits when it doesn't know.**
-- **Nobody is invited into the meeting.** No bot in the participant list: listening happens from our own computer.
+- **Nobody is invited into the meeting.** No bot in the participant list: listening happens next to the call, not inside it.
 - **One shared foundation for all meetings.**
 - **Later, and in moderation**, the assistant may take the initiative. It then stays silent almost all the time, and never speaks out loud while you are presenting.
 
