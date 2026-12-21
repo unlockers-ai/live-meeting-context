@@ -27,6 +27,16 @@ You then ask it a question as you would ask someone who followed everything. It 
 
 This is a building block, not a closed product: you start a session, and it benefits from all that context. It works for any kind of meeting; only what the assistant knows beforehand changes.
 
+## The two key ideas
+
+**1. It listens from your own computer, in parallel with the meeting.** The audio is captured on your machine (system sound plus microphone), next to the call, not inside it. So it works with **any meeting software**: Meet, Teams, Zoom, a phone call, even a room microphone. No plugin, no integration with each vendor, and nobody to invite. Details in [`architecture/01-audio-capture.md`](architecture/01-audio-capture.md).
+
+**2. A hook and an MCP server bring only what is new into the chat.** Before each message you send, a small hook asks a transcription server (exposed over MCP) "what was said since my last message?". The server remembers where each conversation stopped, so the assistant receives only the new part, tagged as meeting context and placed after your question. No duplicates, no repeated cost, and your question never gets drowned in a wall of transcript. If nothing was said, the message goes out unchanged.
+
+![Sequence: the hook asks the server what is new before each message](architecture/diagrams/delta-delivery.png)
+
+The full reasoning, the options considered and the comparison are in [`architecture/03-delta-delivery.md`](architecture/03-delta-delivery.md).
+
 ## A variant: the assistant that listens all the time
 
 There are two ways to do this. They work differently and can be combined:
