@@ -1,0 +1,41 @@
+%%{init: {"theme":"base","fontFamily":"Arial, Helvetica, sans-serif","themeCSS":"foreignObject, foreignObject *, .nodeLabel, .edgeLabel, .cluster-label, text {font-family: Arial, Helvetica, sans-serif !important;} .cluster-label span {font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:13px;} small {font-size:13px; opacity:.8}","flowchart":{"wrappingWidth":320,"curve":"basis","nodeSpacing":40,"rankSpacing":70,"padding":18},"themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"17px","lineColor":"#94a3b8","edgeLabelBackground":"#ffffff","primaryTextColor":"#0f172a","clusterBkg":"#f8fafc","clusterBorder":"#e2e8f0"}}}%%
+flowchart LR
+  subgraph BEFORE[" Before the meeting "]
+    direction TB
+    A1["📅 Calendar<br/><small>client, attendees, topic</small>"]
+    A2["✉️ Email threads"]
+    A3["📁 Files and notes<br/><small>everything known about the client</small>"]
+  end
+  subgraph DURING[" During the meeting "]
+    direction TB
+    P1["🎙️ The live meeting"]
+    P2["📝 What is said,<br/><small>transcribed as it happens</small>"]
+    P1 --> P2
+  end
+  CTX(["<b>Prepared context</b>"])
+  S{{"🤖 <b>Your assistant</b><br/><small>knows everything, before and during</small>"}}
+  U(["🙋 <b>You</b>"])
+  A1 --> CTX
+  A2 --> CTX
+  A3 --> CTX
+  CTX --> S
+  P2 ==>|"live, continuously"| S
+  U -->|"one question,<br/>nothing to explain"| S
+  S -.->|"answer + sources"| U
+
+  classDef before fill:#eef2ff,stroke:#818cf8,stroke-width:1.5px,color:#312e81,rx:12,ry:12
+  classDef during fill:#ecfdf5,stroke:#34d399,stroke-width:1.5px,color:#064e3b,rx:12,ry:12
+  classDef ctx fill:#e0e7ff,stroke:#6366f1,stroke-width:2px,color:#312e81
+  classDef agent fill:#6366f1,stroke:#4338ca,stroke-width:2.5px,color:#ffffff
+  classDef user fill:#fff7ed,stroke:#fb923c,stroke-width:2px,color:#7c2d12
+  class A1,A2,A3 before
+  class P1,P2 during
+  class CTX ctx
+  class S agent
+  class U user
+  style BEFORE fill:#f5f7ff,stroke:#c7d2fe,stroke-width:1px,color:#4338ca
+  style DURING fill:#f2fdf8,stroke:#a7f3d0,stroke-width:1px,color:#047857
+  linkStyle 0 stroke:#34d399,stroke-width:2px
+  linkStyle 1,2,3,4 stroke:#818cf8,stroke-width:2.5px
+  linkStyle 5 stroke:#10b981,stroke-width:4px
+  linkStyle 6,7 stroke:#fb923c,stroke-width:2.5px

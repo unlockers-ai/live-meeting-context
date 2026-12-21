@@ -1,27 +1,27 @@
-# 02 · Transcription en direct
+# 02 · Live transcription
 
-## Besoins
+## Needs
 
-- **Streaming** : texte au fil de l'eau, latence de quelques centaines de millisecondes à quelques secondes.
-- **Intervenants** : savoir qui parle (au minimum « moi » et « les autres », idéalement par personne).
-- **Français**, avec des noms propres et du jargon métier.
-- **Vocabulaire personnalisé ou correction a posteriori** : la transcription déforme les noms (exemple : un nom de client compris comme un prénom, ou un nom d'organisation transcrit comme un autre mot).
-- **Horodatage** par segment, pour permettre le delta et les liens vers l'instant précis.
+- **Streaming**: text as it goes, with latency of a few hundred milliseconds to a few seconds.
+- **Speakers**: knowing who is speaking (at minimum "me" and "the others", ideally per person).
+- **French**, with proper nouns and business jargon.
+- **Custom vocabulary or after-the-fact correction**: transcription distorts names (example: a client name understood as a first name, or an organization name transcribed as another word).
+- **Timestamp** per segment, to enable the delta and links to the precise moment.
 
-## Options citées
+## Options mentioned
 
-| Option | Remarque |
+| Option | Remark |
 |---|---|
-| Voxtral | Moteur déjà utilisé de notre côté ; à envoyer le son capté et récupérer le texte au fil de l'eau |
-| Deepgram, AssemblyAI | Transcription en streaming avec identification des locuteurs ; latence de l'ordre de quelques centaines de millisecondes annoncée ; à comparer en français |
-| Reconnaissance sur l'appareil | Certains outils (Hedy) proposent de la reconnaissance locale ; utile pour la confidentialité |
+| Voxtral | Engine we already use; send it the captured sound and get the text back as it goes |
+| Deepgram, AssemblyAI | Streaming transcription with speaker identification; latency announced at a few hundred milliseconds; to compare in French |
+| On-device recognition | Some tools (Hedy) offer local recognition; useful for confidentiality |
 
-À comparer sur un échantillon de vraies réunions : taux d'erreur sur les noms propres, séparation des voix, latence, coût.
+To compare on a sample of real meetings: error rate on proper nouns, voice separation, latency, cost.
 
-## Gérer les noms ambigus
+## Handling ambiguous names
 
-Prévoir une **liste de variantes** par entité (client, projet, personne) : « variante mal transcrite → nom correct ». La liste sert deux fois : corriger le texte, et déclencher la recherche de fiche quand un nom est cité.
+Provide a **list of variants** per entity (client, project, person): "badly transcribed variant → correct name". The list serves twice: correcting the text, and triggering the profile lookup when a name is mentioned.
 
-## Sortie attendue
+## Expected output
 
-Un journal par réunion : segments horodatés avec intervenant, stockés de façon à être lus par plage (« du mot 5500 au mot 6800 », ou « depuis l'instant T »). C'est l'entrée de la brique 3.
+A log per meeting: timestamped segments with speaker, stored so they can be read by range ("from word 5500 to word 6800", or "since time T"). This is the input of component 3.

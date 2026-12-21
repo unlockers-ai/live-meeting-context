@@ -1,0 +1,24 @@
+%%{init: {"theme":"base","fontFamily":"Arial, Helvetica, sans-serif","themeCSS":"foreignObject, foreignObject *, .nodeLabel, .edgeLabel, .cluster-label, text {font-family: Arial, Helvetica, sans-serif !important;} .cluster-label span {font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:13px;} small {font-size:13px; opacity:.8}","themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"15px","actorBkg":"#eef2ff","actorBorder":"#818cf8","actorTextColor":"#312e81","actorLineColor":"#cbd5e1","signalColor":"#475569","signalTextColor":"#334155","noteBkgColor":"#fefce8","noteBorderColor":"#facc15","noteTextColor":"#713f12","sequenceNumberColor":"#ffffff"},"sequence":{"mirrorActors":false,"messageMargin":38,"actorMargin":60,"boxMargin":8}}}%%
+sequenceDiagram
+  autonumber
+  actor U as 🙋 User
+  participant H as 🪝 Pre-send hook
+  participant S as 🗒️ Transcription server
+  participant A as 🤖 Agent
+  Note over A: Session start: prepared context file (stable, cached)
+  U->>H: Question 1
+  H->>S: What's new for this conversation?
+  S-->>H: Words 1 to 5500 (cursor: 5500)
+  H->>A: Question 1 + "meeting context" block
+  A-->>U: Answer 1
+  Note over S: The meeting goes on
+  U->>H: Question 2
+  H->>S: What's new?
+  S-->>H: Words 5500 to 6800 (cursor: 6800)
+  H->>A: Question 2 + "new since last message" block
+  A-->>U: Answer 2
+  U->>H: Question 3
+  H->>S: What's new?
+  S-->>H: Nothing new
+  H->>A: Question 3 alone
+  A-->>U: Answer 3

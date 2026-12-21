@@ -1,87 +1,91 @@
-# Le contenu de la réunion, dans votre conversation avec l'assistant
+# Live Meeting Context
 
-> Nom de travail. Dépôt de **conception** : on pose le problème, la vision et les pistes, sans construire. Brouillon du 21/12/2026.
+> Working title. This is a **design** repository: it lays out the problem, the vision and the options, without building anything yet. Draft of 2026-12-21.
 >
-> Cette page se lit sans connaissance technique. Les détails techniques et les exemples d'usage sont dans le dossier `architecture/`.
+> This page needs no technical background. The technical details and usage examples live in the `architecture/` folder.
 
-![Le concept : un assistant qui connaît le contexte d'avant et de pendant la réunion](architecture/diagrammes/concept.svg)
+## The idea in one sentence
 
-## L'idée en une phrase
+**What is said in a meeting is automatically available in your conversation with an AI assistant**, on top of everything that was already known before the meeting.
 
-Une brique simple et réutilisable : **ce qui se dit pendant une réunion arrive automatiquement dans la conversation avec l'assistant IA**, en plus de tout ce qui était connu avant la réunion.
+For example, in the middle of a client call, you type in the chat:
 
-Quoi qu'il arrive, l'assistant aide en connaissant la totalité de la réunion et les contextes connus avant (le client, les mails échangés, le sujet).
+> **You:** "Did we already cover this in a previous meeting?"
 
-## Le problème
+The assistant answers with the *entire current meeting* already in context: what was said five minutes ago, who said it, and what the earlier meetings and emails with this client say. You explain nothing, you paste nothing, and you never leave the call.
 
-Un assistant IA ne sait rien de la réunion en cours. Pour lui poser une question, il faut lui réexpliquer le contexte, ce qui nous fait décrocher de la réunion. Alors on s'en passe, ou on remet à plus tard.
+![The concept: an assistant that knows the context from before and during the meeting](architecture/diagrams/concept.svg)
 
-## La solution
+## The problem
 
-L'assistant **connaît le contexte naturel de la réunion**, sans qu'on ait à le lui donner :
+An AI assistant knows nothing about the meeting in progress. To ask it anything, you have to explain the context first, which makes you drop out of the meeting. So you skip it, or put it off.
 
-- **avant** : le sujet, les participants, le client, les mails échangés, ce qui est connu du dossier ;
-- **pendant** : tout ce qui s'est dit depuis le début, mis à jour au fil de l'eau.
+## The solution
 
-On lui pose alors une question comme à quelqu'un qui a tout suivi. Il répond avec ce contexte, cite ses sources, et avoue quand il ne sait pas.
+The assistant **knows the natural context of the meeting**, without being told:
 
-C'est une brique et non un produit fermé : on démarre une session, qui profite de tout ce contexte. Elle sert pour n'importe quel type de réunion ; seul change ce que l'assistant sait avant la réunion.
+- **before**: the topic, the attendees, the client, the emails exchanged, everything known about the account;
+- **during**: everything that has been said since the start, updated continuously.
 
-## Une variante : l'assistant qui écoute en permanence
+You then ask it a question as you would ask someone who followed everything. It answers using that context, cites its sources, and says so when it doesn't know.
 
-Il existe deux façons de faire, qui ne fonctionnent pas pareil et qui peuvent se combiner :
+This is a building block, not a closed product: you start a session, and it benefits from all that context. It works for any kind of meeting; only what the assistant knows beforehand changes.
 
-| | Ce projet : l'utilisateur initie | Variante : l'assistant proactif |
+## A variant: the assistant that listens all the time
+
+There are two ways to do this. They work differently and can be combined:
+
+| | This project: the user initiates | Variant: the proactive assistant |
 |---|---|---|
-| Qui déclenche ? | L'utilisateur pose une question | L'assistant écoute en permanence et prend l'initiative |
-| Le contexte de la réunion | Il est ajouté au moment de la question | L'assistant le suit en continu, sans action de l'utilisateur |
-| Ce qu'on obtient | Une réponse à la demande | Des propositions au fil de l'eau |
-| Risque principal | Aucun si l'on ne demande rien | Devenir bavard et être ignoré |
+| Who triggers it? | The user asks a question | The assistant listens continuously and takes the initiative |
+| Meeting context | Added at the moment of the question | Followed continuously, with no action from the user |
+| What you get | An answer on demand | Suggestions as the meeting unfolds |
+| Main risk | None, as long as you don't ask | Becoming chatty and getting ignored |
 
-![Réactif et proactif : un socle commun, deux déclencheurs](architecture/diagrammes/reactif-vs-proactif.svg)
+![Reactive and proactive: one shared foundation, two triggers](architecture/diagrams/reactive-vs-proactive.svg)
 
-Les deux reposent sur la même base : capter la réunion, la mettre par écrit, la relier à ce qui est connu avant. La variante proactive vient en plus, une fois la première éprouvée. Le détail est dans `architecture/05-declencheurs-et-proactivite.md`.
+Both rest on the same base: capture the meeting, turn it into text, link it to what was known before. The proactive variant comes on top, once the first one has proven itself. Details in `architecture/05-triggers-and-proactivity.md`.
 
-## Les règles du jeu
+## Ground rules
 
-- **Vous posez la question, l'assistant a déjà le contexte.**
-- **Il cite sa source**, pour vérifier d'un clic.
-- **Il avoue quand il ne sait pas.**
-- **Personne n'est invité dans la réunion.** Pas de robot dans la liste des participants : l'écoute se fait depuis notre ordinateur.
-- **Une même base pour toutes les réunions.**
-- **Plus tard, et avec modération**, l'assistant pourra prendre l'initiative. Il se tait alors presque tout le temps, et ne parle jamais à voix haute pendant que l'on anime.
+- **You ask the question, the assistant already has the context.**
+- **It cites its sources**, so you can check in one click.
+- **It admits when it doesn't know.**
+- **Nobody is invited into the meeting.** No bot in the participant list: listening happens from our own computer.
+- **One shared foundation for all meetings.**
+- **Later, and in moderation**, the assistant may take the initiative. It then stays silent almost all the time, and never speaks out loud while you are presenting.
 
-## Comment on le construit, étape par étape
+## How we build it, step by step
 
-1. **Enregistrer et mettre par écrit ses réunions**, en prévenant les participants. On construira ensuite sur du réel.
-2. **Préparer une réunion automatiquement** à partir de l'agenda.
-3. **Suivre la réunion en direct** et pouvoir poser des questions à l'assistant.
-4. **Lui laisser proposer des choses**, quand c'est pertinent.
+1. **Record and transcribe our own meetings**, with the participants' knowledge. We then build on real material.
+2. **Prepare a meeting automatically** from the calendar.
+3. **Follow the meeting live** and let people ask the assistant questions.
+4. **Let it offer things on its own**, when relevant.
 
-## Ce qui existe déjà
+## What already exists
 
-Des outils vendus aujourd'hui font de l'assistance en direct, surtout pour la vente et le support client, à partir de situations prévues à l'avance. Je n'ai pas trouvé d'outil qui injecte simplement la réunion dans la conversation que l'on a déjà avec l'assistant, avec le contexte connu avant. Le détail est dans `architecture/06-etat-de-l-art.md`.
+Tools sold today provide live assistance, mostly for sales and customer support, based on situations planned in advance. I haven't found a tool that simply injects the meeting into the conversation you already have with your assistant, together with the context known beforehand. Details in `architecture/06-state-of-the-art.md`.
 
-## Ce qui reste à décider
+## Still to decide
 
-- Les clients acceptent-ils que leurs réunions soient transcrites par une IA ?
-- Qui alimente la mémoire commune, avec quelle relecture ?
-- Quel outil utiliser pour faire tourner l'assistant ?
+- Will clients accept having their meetings transcribed by an AI?
+- Who feeds the shared memory, and with what review?
+- Which tool should run the assistant?
 
-La liste complète est dans `architecture/08-questions-ouvertes.md`.
+The full list is in `architecture/08-open-questions.md`.
 
-## Pour aller plus loin
+## Going further
 
-| Fichier | Contenu |
+| File | Contents |
 |---|---|
-| `architecture/00-vue-d-ensemble.md` | Schéma, composants, flux d'une réunion, décisions à prendre |
-| `architecture/01-capture-audio.md` | Comment capter le son de la réunion |
-| `architecture/02-transcription.md` | Comment transformer le son en texte en direct |
-| `architecture/03-livraison-du-delta.md` | Comment donner à l'assistant seulement le nouveau, sans le noyer |
-| `architecture/04-preparation-de-session.md` | De l'invitation à un assistant déjà informé |
-| `architecture/05-declencheurs-et-proactivite.md` | Quand l'assistant doit prendre la parole |
-| `architecture/06-etat-de-l-art.md` | Produits existants, cas concrets, sources |
-| `architecture/07-droits-et-confidentialite.md` | Consentement, droits d'accès, données |
-| `architecture/08-questions-ouvertes.md` | Ce qui reste à trancher, feuille de route |
-| `architecture/09-exemples-d-usage.md` | Exemples d'usage, rangés à part |
-| `architecture/diagrammes/` | Sources (`.mmd`) et images (`.svg`) des schémas |
+| `architecture/00-overview.md` | Diagram, components, the flow of a meeting, decisions to make |
+| `architecture/01-audio-capture.md` | How to capture the meeting audio |
+| `architecture/02-transcription.md` | How to turn audio into text in real time |
+| `architecture/03-delta-delivery.md` | How to give the assistant only what is new, without drowning it |
+| `architecture/04-session-preparation.md` | From the invitation to an assistant that is already informed |
+| `architecture/05-triggers-and-proactivity.md` | When the assistant should speak up |
+| `architecture/06-state-of-the-art.md` | Existing products, concrete cases, sources |
+| `architecture/07-rights-and-privacy.md` | Consent, access rights, data |
+| `architecture/08-open-questions.md` | What is still to settle, roadmap |
+| `architecture/09-usage-examples.md` | Usage examples, kept apart |
+| `architecture/diagrams/` | Sources (`.mmd`) and images (`.svg`) of the diagrams |

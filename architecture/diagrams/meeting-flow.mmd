@@ -1,0 +1,35 @@
+%%{init: {"theme":"base","fontFamily":"Arial, Helvetica, sans-serif","themeCSS":"foreignObject, foreignObject *, .nodeLabel, .edgeLabel, .cluster-label, text {font-family: Arial, Helvetica, sans-serif !important;} .cluster-label span {font-weight:700; letter-spacing:.06em; text-transform:uppercase; font-size:13px;} small {font-size:13px; opacity:.8}","flowchart":{"wrappingWidth":320,"curve":"basis","nodeSpacing":35,"rankSpacing":55,"padding":16},"themeVariables":{"fontFamily":"Arial, Helvetica, sans-serif","fontSize":"16px","lineColor":"#94a3b8","edgeLabelBackground":"#ffffff","clusterBkg":"#f8fafc","clusterBorder":"#e2e8f0"}}}%%
+flowchart LR
+  subgraph BEFORE[" Before the meeting "]
+    direction TB
+    CAL["📅 Calendar"] --> B4["<b>[4] Session preparation</b><br/><small>identify the client,<br/>gather pointers</small>"]
+    BRAIN["🧠 Knowledge base,<br/>email, Drive"] --> B4
+    B4 --> CTX["📄 Context file<br/><small>index + links, stable, cached</small>"]
+  end
+  subgraph DURING[" During the meeting "]
+    direction TB
+    AUDIO["🔊 System audio + mic"] --> B1["<b>[1] Capture</b>"]
+    B1 --> B2["<b>[2] Live transcription</b><br/><small>with speakers</small>"]
+    B2 --> LOG[("🗒️ Meeting log<br/><small>timestamped segments</small>")]
+    LOG --> B3["<b>[3] Delta delivery</b><br/><small>cursor server + hook</small>"]
+  end
+  AG{{"🤖 <b>Agent session</b>"}}
+  USER(["🙋 <b>User</b>"])
+  CTX --> AG
+  B3 ==>|"new since last message,<br/>in a tagged block"| AG
+  USER -->|"question"| AG
+  AG -.->|"answer + sources"| USER
+
+  classDef before fill:#eef2ff,stroke:#818cf8,stroke-width:1.5px,color:#312e81
+  classDef during fill:#ecfdf5,stroke:#34d399,stroke-width:1.5px,color:#064e3b
+  classDef store fill:#fefce8,stroke:#facc15,stroke-width:1.5px,color:#713f12
+  classDef agent fill:#6366f1,stroke:#4338ca,stroke-width:2.5px,color:#ffffff
+  classDef user fill:#fff7ed,stroke:#fb923c,stroke-width:2px,color:#7c2d12
+  class CAL,BRAIN,B4,CTX before
+  class AUDIO,B1,B2,B3 during
+  class LOG store
+  class AG agent
+  class USER user
+  style BEFORE fill:#f5f7ff,stroke:#c7d2fe,color:#4338ca
+  style DURING fill:#f2fdf8,stroke:#a7f3d0,color:#047857
+  linkStyle 8 stroke:#10b981,stroke-width:4px
