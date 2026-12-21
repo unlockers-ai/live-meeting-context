@@ -1,0 +1,19 @@
+flowchart LR
+  subgraph COMMUN["Socle commun"]
+    direction TB
+    C1["Capture"] --> C2["Transcription"]
+    C2 --> C3["Contexte préparé + journal"]
+  end
+  subgraph REACT["Réactif : l'utilisateur initie"]
+    direction TB
+    R1(["Question de l'utilisateur"]) --> R2["Le delta est injecté"]
+    R2 --> R3["Réponse à la demande"]
+  end
+  subgraph PROACT["Proactif : un agent écoute en permanence"]
+    direction TB
+    P1["Veille continue"] --> P2{"Signal pertinent ?<br/>question, nom cité, engagement"}
+    P2 -- "oui" --> P3["Suggestion à l'écran<br/>avec source"]
+    P2 -- "non" --> P4["On se tait"]
+  end
+  C3 --> R2
+  C3 --> P1
