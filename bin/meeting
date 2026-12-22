@@ -1,0 +1,15 @@
+#!/bin/zsh
+# Usage: bin/meeting NAME [--no-system] [--mic-device N]
+# Starts the local transcriber if needed, then captures system sound + microphone.
+# Ctrl+C stops. Run in a terminal of its own; ask your questions in Claude Code from this repo.
+set -e
+cd "$(dirname "$0")/.."
+[ $# -ge 1 ] || { echo "usage: bin/meeting NAME [--no-system] [--mic-device N]" >&2; exit 1; }
+if ! curl -sf localhost:8765/health >/dev/null; then
+  echo "Démarrage du transcripteur local (voxmlx-serve)…"
+  mkdir -p ~/.live-meeting
+  nohup ~/.local/bin/voxmlx-serve --port 8765 > ~/.live-meeting/voxmlx.log 2>&1 &
+  for i in {1..60}; do curl -sf localhost:8765/health >/dev/null && break; sleep 1; done
+  curl -sf localhost:8765/health >/dev/null || { echo "voxmlx-serve ne répond pas, voir ~/.live-meeting/voxmlx.log" >&2; exit 1; }
+fi
+exec ./capture/capture.py "$@"

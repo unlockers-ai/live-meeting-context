@@ -52,6 +52,10 @@ There are two ways to do this. They work differently and can be combined:
 
 Both rest on the same base: capture the meeting, turn it into text, link it to what was known before. The proactive variant comes on top, once the first one has proven itself. Details in `architecture/05-triggers-and-proactivity.md`.
 
+## Try it
+
+A first working version runs locally on a Mac: `bin/meeting NAME` captures and transcribes, then you ask your questions in `claude` from this repository. Steps and the reasons for each choice: [`architecture/10-mvp-decisions.md`](architecture/10-mvp-decisions.md).
+
 ## Ground rules
 
 - **You ask the question, the assistant already has the context.**
@@ -94,4 +98,5 @@ The full list is in `architecture/08-open-questions.md`.
 | `architecture/07-rights-and-privacy.md` | Consent, access rights, data |
 | `architecture/08-open-questions.md` | What is still to settle, roadmap |
 | `architecture/09-usage-examples.md` | Usage examples, kept apart |
+| `architecture/10-mvp-decisions.md` | The first working version: how to run it, choices and reasons |
 | `architecture/diagrams/` | Sources (`.mmd`) and images (`.png`) of the diagrams |

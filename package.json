@@ -1,0 +1,17 @@
+{
+  "name": "live-meeting-context",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Transcript delta delivery (MCP server + Claude Code hook) for live meetings",
+  "scripts": {
+    "test": "node --test src/store.test.ts"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  }
+}
