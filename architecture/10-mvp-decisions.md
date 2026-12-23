@@ -60,7 +60,7 @@ Names that the transcriber distorts: add `"Correct name": ["bad variant", …]` 
 
 Findings from the transcript and the transcriber log, no content kept here:
 
-- The microphone captured the whole session (about 110 segments, about 12 minutes). The `autres` track stayed empty: the call audio did not go through the Mac's output, or the call was not on this Mac. The health line now shows how many seconds of system sound arrive, to tell these cases apart at once.
+- The microphone captured the whole session (about 110 segments, about 12 minutes). It was a phone call heard through the Mac's microphone, so the `autres` track stayed empty as expected and every voice, the user's and the caller's, is labelled `moi`. In this setup the label does not tell who speaks; a phone call needs the Twilio relay (`01-audio-capture.md`, option D) or a call placed from the Mac to get separate tracks. The health line shows how many seconds of system sound arrive, to tell these cases apart at once.
 - About 11 % of the microphone audio never reached the transcriber (the server measured 14.2 kHz received instead of 16 kHz). Cause found afterwards: ffmpeg/avfoundation drops audio (decision 14). Fixed by moving to PortAudio.
 - About 1 segment in 9 ends with an ellipsis because a 3 s pause closed a sentence in the middle: harmless for reading, no change.
 - Proper nouns are the weak point (a tool name heard as another word, a first name distorted): the vocabulary file is the lever, to be fed after each meeting.
