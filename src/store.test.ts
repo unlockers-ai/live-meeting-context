@@ -5,7 +5,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { delta, dropEchoes } from "./store.ts";
 
-const seg = (i: number, ts: number, speaker: string, text: string) => ({ i, ts, at: "", speaker, text });
+const seg = (i: number, ts: number, speaker: string, text: string, track?: string) => ({ i, ts, at: "", speaker, track, text });
 const mk = (lines: object[]) => {
   const d = mkdtempSync(join(tmpdir(), "lmc-"));
   writeFileSync(join(d, "transcript.jsonl"), lines.map((l) => JSON.stringify(l)).join("\n") + "\n");
@@ -40,8 +40,8 @@ test("mic echo of the other side is dropped, real speech kept", () => {
 
 test("two mics hearing the same speech keep one copy", () => {
   const out = dropEchoes([
-    seg(0, 10, "moi", "On valide la livraison pour le quinze janvier"),
-    seg(1, 11, "micro Salle", "On valide la livraison pour le quinze janvier"),
+    seg(0, 10, "moi", "On valide la livraison pour le quinze janvier", "micro MacBook"),
+    seg(1, 11, "moi", "On valide la livraison pour le quinze janvier", "micro AirPods"),
   ]);
   assert.deepEqual(out.map((s) => s.i), [0]);
 });

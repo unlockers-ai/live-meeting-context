@@ -3,13 +3,15 @@
 # requires-python = ">=3.11"
 # dependencies = ["catap", "websockets"]
 # ///
-"""Capture: system sound (catap) + microphone (ffmpeg) -> voxmlx-serve -> transcript.jsonl
+"""Capture: system sound (catap) + microphones (PortAudio, mic.py) -> voxmlx-serve -> transcript.jsonl
 
-Two independent tracks, so the speaker is known without diarization:
-  "moi"    = the microphone
+Independent tracks, so the speaker is known without diarization:
+  "moi"    = every microphone (the user changes mic often: MacBook, AirPods, iPhone...)
   "autres" = everything the Mac plays (the other people on the call)
+Microphones are watched while the meeting runs: one that appears is opened, one that
+disappears or freezes is closed or restarted. A health line is printed every minute.
 
-Usage: capture.py NAME [--mics default|all|0,2] [--list-mics] [--url ws://127.0.0.1:8765/v1/realtime]
+Usage: capture.py NAME [--mics all|NAME,NAME] [--list-mics] [--url ws://127.0.0.1:8765/v1/realtime]
 Writes ~/.live-meeting/meetings/<date>_<NAME>/transcript.jsonl and points
 ~/.live-meeting/current at that folder. Ctrl+C to stop.
 """
@@ -36,23 +38,24 @@ class Store:
         self.f = open(folder / "transcript.jsonl", "a", buffering=1)
         self.lock = threading.Lock()
         self.t0 = time.time()
-    def write(self, speaker: str, text: str):
+    def write(self, speaker: str, text: str, track: str | None = None):
         text = text.strip()
         for rx, good in self.vocab: text = rx.sub(good, text)
         if not text: return
         now = time.time()
         rec = {"ts": round(now - self.t0, 1), "at": datetime.fromtimestamp(now).isoformat(timespec="seconds"),
-               "speaker": speaker, "text": text}
+               "speaker": speaker, "track": track or speaker, "text": text}
         with self.lock:
             self.f.write(json.dumps(rec, ensure_ascii=False) + "\n")
 
 class Track:
-    """One audio source -> ffmpeg (16 kHz mono s16) -> websocket -> segments."""
-    def __init__(self, speaker, store, url, ffmpeg_in):
+    """One process that outputs 16 kHz mono s16 PCM on stdout -> websocket -> segments."""
+    def __init__(self, speaker, store, url, cmd, name=None, stdin=False):
         self.speaker, self.store, self.url = speaker, store, url
-        self.ff = subprocess.Popen(
-            ["ffmpeg", "-loglevel", "error", *ffmpeg_in, "-ac", "1", "-ar", "16000", "-f", "s16le", "-"],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+        self.name = name or speaker
+        self.started, self.last_data, self.sent_s = time.time(), time.time(), 0.0
+        self.ff = subprocess.Popen(cmd, stdin=subprocess.PIPE if stdin else None, stdout=subprocess.PIPE)
+        self.failed = False
         self.buf, self.last, self.stop = "", time.time(), False
         self.ws = connect(url, max_size=None, open_timeout=10)
         self.ws.recv()  # session.created
@@ -63,11 +66,16 @@ class Track:
         try: self.ff.stdin.write(data); self.ff.stdin.flush()
         except (BrokenPipeError, ValueError): pass
     def _send(self):
-        while not self.stop:
-            chunk = self.ff.stdout.read(3200)  # 100 ms
-            if not chunk: break
-            self.ws.send(json.dumps({"type": "input_audio_buffer.append",
-                                     "audio": base64.b64encode(chunk).decode()}))
+        try:
+            while not self.stop:
+                chunk = self.ff.stdout.read(3200)  # 100 ms
+                if not chunk: break
+                self.last_data, self.sent_s = time.time(), self.sent_s + len(chunk) / 32000
+                self.ws.send(json.dumps({"type": "input_audio_buffer.append",
+                                         "audio": base64.b64encode(chunk).decode()}))
+        except Exception as e:
+            if not self.stop: print(f"[{self.name}] envoi interrompu: {e}", file=sys.stderr, flush=True)
+        self.failed = not self.stop  # the supervisor restarts a track that died by itself
     def _recv(self):
         try:
             for m in self.ws:
@@ -85,13 +93,18 @@ class Track:
             if self.buf and time.time() - self.last > FLUSH_IDLE: self.flush()
     def flush(self):
         b, self.buf = self.buf, ""
-        self.store.write(self.speaker, b)
+        self.store.write(self.speaker, b, self.name)
         if b.strip(): print(f"{self.speaker:7}| {b.strip()}", flush=True)
+    def dead(self, stall=8.0):
+        """ffmpeg exited, or no audio at all for `stall` seconds (a mic that vanished freezes)."""
+        return self.failed or self.ff.poll() is not None or time.time() - self.last_data > stall
     def close(self):
         self.stop = True
         try: self.ff.stdin.close()
         except Exception: pass
         self.ff.terminate(); self.flush()
+        try: self.ws.close()
+        except Exception: pass
 
 SKIP_VIRTUAL = ("teams audio", "aggregate", "blackhole", "loopback", "zoom", "multi-output")
 
@@ -110,30 +123,51 @@ def list_mics():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
-    ap.add_argument("--mics", default="default", help='microphones: "default" (the Mac\'s default input), "all" (every physical input), '
-                    'or avfoundation indexes "0,2" (see --list-mics). The first one is "moi", the others are labelled "micro <name>"')
+    ap.add_argument("--mics", default="all", help='"all" (default): every physical input, followed live as devices come and go; '
+                    'or device names separated by commas, e.g. "MacBook Pro Microphone" (see --list-mics)')
     ap.add_argument("--list-mics", action="store_true")
     ap.add_argument("--url", default="ws://127.0.0.1:8765/v1/realtime")
     ap.add_argument("--no-system", action="store_true", help="micro seul (test)")
     a = ap.parse_args()
     available = list_mics()
     if a.list_mics:
-        for i, n in available: print(i, n)
+        for _, n in available: print(n)
         return
-    names = dict(available)
-    ids = [i for i, _ in available] if a.mics == "all" else a.mics.split(",")  # "default" is understood by avfoundation
-
     folder = HOME / "meetings" / f"{datetime.now():%Y-%m-%d_%H%M}_{a.name}"
     folder.mkdir(parents=True, exist_ok=True)
     (HOME / "current").write_text(str(folder))
     store = Store(folder)
     print(f"Réunion: {folder}", flush=True)
 
-    tracks = []
-    for n, i in enumerate(ids):
-        label = "moi" if n == 0 else f"micro {names.get(i, i)}"
-        tracks.append(Track(label, store, a.url, ["-f", "avfoundation", "-i", f":{i}"]))
-        print(f"Micro [{i}] {names.get(i, '?')} -> {label}", flush=True)
+    tracks, mic_tracks = [], {}   # mic_tracks: device name -> Track
+
+    def open_mic(name, ident):
+        try:
+            t = Track("moi", store, a.url, [str(Path(__file__).with_name("mic.py")), name], name=f"micro {name}")
+        except Exception as e:
+            print(f"Micro {name}: ouverture impossible ({e})", file=sys.stderr, flush=True); return
+        mic_tracks[name] = t; tracks.append(t)
+        print(f"Micro ouvert: {name}", flush=True)
+
+    def drop_mic(name, why):
+        t = mic_tracks.pop(name, None)
+        if t:
+            t.close(); tracks.remove(t); print(f"Micro fermé: {name} ({why})", flush=True)
+
+    def sync_mics():
+        if a.mics == "all":
+            now = {n: i for i, n in list_mics()}
+            for n in list(mic_tracks):
+                if n not in now: drop_mic(n, "débranché")
+                elif mic_tracks[n].dead(): drop_mic(n, "figé, redémarrage")
+            for n, i in now.items():
+                if n not in mic_tracks: open_mic(n, i)
+        else:  # fixed choice by name (see --list-mics), restarted only if frozen
+            for n in a.mics.split(","):
+                t = mic_tracks.get(n)
+                if t is None or t.dead(): drop_mic(n, "figé, redémarrage"); open_mic(n, n)
+
+    sysstat = {"buffers": 0, "seconds": 0.0, "loud": 0.0}
     session = None
     if not a.no_system:
         from catap import RecordingSession
@@ -143,15 +177,28 @@ def main():
             if t is None:
                 f = buf.format
                 sysref["t"] = t = Track("autres", store, a.url,
-                    ["-f", "f32le" if f.is_float else "s16le", "-ar", str(int(f.sample_rate)),
-                     "-ac", str(f.num_channels), "-i", "-"])
+                    ["ffmpeg", "-loglevel", "error", "-f", "f32le" if f.is_float else "s16le", "-ar", str(int(f.sample_rate)),
+                     "-ac", str(f.num_channels), "-i", "-", "-ac", "1", "-ar", "16000", "-f", "s16le", "-"], stdin=True)
                 tracks.append(t)
             t.feed(buf.data)
+            d = buf.frame_count / buf.format.sample_rate
+            sysstat["buffers"] += 1; sysstat["seconds"] += d
+            if any(buf.data): sysstat["loud"] += d
         session = RecordingSession.from_system_audio(on_buffer=on_buffer, mono=False)
         session.start()
         print("Capture son système + micro en cours. Ctrl+C pour arrêter.", flush=True)
+    last_health = time.time()
     try:
-        while True: time.sleep(1)
+        sync_mics()
+        while True:
+            time.sleep(4)
+            sync_mics()
+            if time.time() - last_health >= 60:
+                last_health = time.time()
+                parts = [f"{n.removeprefix('micro ')}: {t.sent_s:.0f}s/{time.time() - t.started:.0f}s" for n, t in mic_tracks.items()]
+                if not a.no_system:
+                    parts.append(f"son système: {sysstat['seconds']:.0f}s reçues dont {sysstat['loud']:.0f}s non silencieuses")
+                print("[santé] " + " | ".join(parts), file=sys.stderr, flush=True)
     except KeyboardInterrupt:
         pass
     finally:

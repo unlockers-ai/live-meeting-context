@@ -54,7 +54,15 @@ Both rest on the same base: capture the meeting, turn it into text, link it to w
 
 ## Try it
 
-A first working version runs locally on a Mac: `bin/meeting NAME` captures and transcribes, then you ask your questions in `claude` from this repository. Steps and the reasons for each choice: [`architecture/10-mvp-decisions.md`](architecture/10-mvp-decisions.md).
+A first working version runs locally on a Mac (macOS 14.2 or later, Apple silicon). It needs `uv`, `node` 24 or later, `ffmpeg`, the `claude` CLI, and two tools installed with `uv tool`: [`catap`](https://pypi.org/project/catap/) (captures the system sound) and `voxmlx` (local Voxtral transcription, model downloaded on first use). Everything stays on the machine.
+
+1. **Prepare** (optional). Put what is known before the meeting in `context.md` inside the meeting folder (template: [`architecture/context-template.md`](architecture/context-template.md)). It is injected once, at your first message.
+2. **Terminal 1, start listening**: `bin/meeting NAME`. It starts the local transcriber if needed, then captures the system sound and **every microphone** (MacBook, AirPods, iPhone; a mic plugged in later is picked up). Use headphones. Allow the microphone and system audio if macOS asks. A `[santé]` line each minute tells you how much audio arrives.
+3. **Terminal 2, ask questions**: run `claude` from this repository. Approve the `live-meeting` MCP server the first time. Ask as usual: what was said since your last message is added automatically.
+4. **Stop**: Ctrl+C in terminal 1. The transcript stays in `~/.live-meeting/meetings/<date>_<NAME>/transcript.jsonl`.
+5. **Names the transcriber gets wrong**: add `"Correct name": ["bad variant", …]` to `~/.live-meeting/vocab.json`, read when the capture starts.
+
+Only run it in meetings whose participants know they are transcribed. The reasons for each choice, and what was measured, are in [`architecture/10-mvp-decisions.md`](architecture/10-mvp-decisions.md). Making it work on other people's machines is tracked in the issues.
 
 ## Ground rules
 

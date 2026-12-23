@@ -3,7 +3,8 @@ import { existsSync, readFileSync, writeFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-export interface Segment { i: number; ts: number; at: string; speaker: string; text: string }
+export interface Segment { i: number; ts: number; at: string; speaker: string; track?: string; text: string }
+const trackOf = (s: Segment) => s.track ?? s.speaker;
 
 export const HOME = process.env.LMC_HOME ?? join(homedir(), ".live-meeting");
 const ACTIVE_WINDOW_S = 15 * 60; // a meeting with no new words for 15 min is no longer "live"
@@ -23,7 +24,7 @@ const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").sp
 
 /**
  * Several tracks can hear the same speech: the mic hears the speakers ("autres"), and two room mics hear the same person.
- * Drop a mic segment that repeats a nearby segment of another track: "autres" always wins, between mics the longer text wins.
+ * Drop a mic segment that repeats a nearby segment of another track (tracks = one per mic, plus the call audio): "autres" always wins, between mics the longer text wins.
  */
 export function dropEchoes(segs: Segment[]): Segment[] {
   const sim = (a: Segment, b: Segment) => {
@@ -37,7 +38,7 @@ export function dropEchoes(segs: Segment[]): Segment[] {
   return segs.filter((s) => {
     if (s.speaker === "autres") return true;
     return !segs.some((o) => {
-      if (o === s || o.speaker === s.speaker || !sim(s, o)) return false;
+      if (o === s || trackOf(o) === trackOf(s) || !sim(s, o)) return false;
       if (o.speaker === "autres") return true;
       const [lo, ls] = [words(o.text).length, words(s.text).length];
       return lo > ls || (lo === ls && o.i < s.i);
