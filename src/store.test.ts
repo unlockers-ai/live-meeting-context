@@ -37,3 +37,11 @@ test("mic echo of the other side is dropped, real speech kept", () => {
   ]);
   assert.deepEqual(out.map((s) => s.i), [0, 2]);
 });
+
+test("two mics hearing the same speech keep one copy", () => {
+  const out = dropEchoes([
+    seg(0, 10, "moi", "On valide la livraison pour le quinze janvier"),
+    seg(1, 11, "micro Salle", "On valide la livraison pour le quinze janvier"),
+  ]);
+  assert.deepEqual(out.map((s) => s.i), [0]);
+});

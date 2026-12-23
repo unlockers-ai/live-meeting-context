@@ -9,7 +9,7 @@ Two independent tracks, so the speaker is known without diarization:
   "moi"    = the microphone
   "autres" = everything the Mac plays (the other people on the call)
 
-Usage: capture.py NAME [--mic-device 0] [--url ws://127.0.0.1:8765/v1/realtime]
+Usage: capture.py NAME [--mics default|all|0,2] [--list-mics] [--url ws://127.0.0.1:8765/v1/realtime]
 Writes ~/.live-meeting/meetings/<date>_<NAME>/transcript.jsonl and points
 ~/.live-meeting/current at that folder. Ctrl+C to stop.
 """
@@ -93,13 +93,35 @@ class Track:
         except Exception: pass
         self.ff.terminate(); self.flush()
 
+SKIP_VIRTUAL = ("teams audio", "aggregate", "blackhole", "loopback", "zoom", "multi-output")
+
+def list_mics():
+    """[(index, name)] of avfoundation audio inputs, virtual devices excluded."""
+    out = subprocess.run(["ffmpeg", "-f", "avfoundation", "-list_devices", "true", "-i", ""],
+                         capture_output=True, text=True).stderr
+    mics, in_audio = [], False
+    for line in out.splitlines():
+        if "audio devices" in line: in_audio = True; continue
+        if in_audio and "] [" in line:
+            idx, name = line.split("] [", 1)[1].split("] ", 1)
+            if not any(v in name.lower() for v in SKIP_VIRTUAL): mics.append((idx, name.strip()))
+    return mics
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("name")
-    ap.add_argument("--mic-device", default="0", help="avfoundation audio index (ffmpeg -f avfoundation -list_devices true -i '')")
+    ap.add_argument("--mics", default="default", help='microphones: "default" (the Mac\'s default input), "all" (every physical input), '
+                    'or avfoundation indexes "0,2" (see --list-mics). The first one is "moi", the others are labelled "micro <name>"')
+    ap.add_argument("--list-mics", action="store_true")
     ap.add_argument("--url", default="ws://127.0.0.1:8765/v1/realtime")
     ap.add_argument("--no-system", action="store_true", help="micro seul (test)")
     a = ap.parse_args()
+    available = list_mics()
+    if a.list_mics:
+        for i, n in available: print(i, n)
+        return
+    names = dict(available)
+    ids = [i for i, _ in available] if a.mics == "all" else a.mics.split(",")  # "default" is understood by avfoundation
 
     folder = HOME / "meetings" / f"{datetime.now():%Y-%m-%d_%H%M}_{a.name}"
     folder.mkdir(parents=True, exist_ok=True)
@@ -107,8 +129,11 @@ def main():
     store = Store(folder)
     print(f"Réunion: {folder}", flush=True)
 
-    mic = Track("moi", store, a.url, ["-f", "avfoundation", "-i", f":{a.mic_device}"])
-    tracks = [mic]
+    tracks = []
+    for n, i in enumerate(ids):
+        label = "moi" if n == 0 else f"micro {names.get(i, i)}"
+        tracks.append(Track(label, store, a.url, ["-f", "avfoundation", "-i", f":{i}"]))
+        print(f"Micro [{i}] {names.get(i, '?')} -> {label}", flush=True)
     session = None
     if not a.no_system:
         from catap import RecordingSession

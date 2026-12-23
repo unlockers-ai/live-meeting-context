@@ -21,19 +21,26 @@ export function isLive(dir: string): boolean {
 
 const words = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, "").split(/\s+/).filter(Boolean);
 
-/** Without headphones the mic hears the speakers: drop "moi" segments that repeat a nearby "autres" one. */
+/**
+ * Several tracks can hear the same speech: the mic hears the speakers ("autres"), and two room mics hear the same person.
+ * Drop a mic segment that repeats a nearby segment of another track: "autres" always wins, between mics the longer text wins.
+ */
 export function dropEchoes(segs: Segment[]): Segment[] {
-  const others = segs.filter((s) => s.speaker === "autres");
+  const sim = (a: Segment, b: Segment) => {
+    if (Math.abs(a.ts - b.ts) > 8) return false;
+    const w = new Set(words(a.text)), ow = new Set(words(b.text));
+    if (w.size < 3 || ow.size < 3) return false;
+    let common = 0;
+    for (const x of w) if (ow.has(x)) common++;
+    return common / Math.min(w.size, ow.size) >= 0.6;
+  };
   return segs.filter((s) => {
-    if (s.speaker !== "moi") return true;
-    const w = new Set(words(s.text));
-    if (w.size < 3) return true;
-    return !others.some((o) => {
-      if (Math.abs(o.ts - s.ts) > 8) return false;
-      const ow = new Set(words(o.text));
-      let common = 0;
-      for (const x of w) if (ow.has(x)) common++;
-      return common / Math.min(w.size, ow.size) >= 0.6;
+    if (s.speaker === "autres") return true;
+    return !segs.some((o) => {
+      if (o === s || o.speaker === s.speaker || !sim(s, o)) return false;
+      if (o.speaker === "autres") return true;
+      const [lo, ls] = [words(o.text).length, words(s.text).length];
+      return lo > ls || (lo === ls && o.i < s.i);
     });
   });
 }

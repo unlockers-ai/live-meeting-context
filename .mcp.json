@@ -2,7 +2,7 @@
   "mcpServers": {
     "live-meeting": {
       "command": "node",
-      "args": ["${CLAUDE_PROJECT_DIR}/src/mcp-server.ts"]
+      "args": ["${CLAUDE_PROJECT_DIR:-.}/src/mcp-server.ts"]
     }
   }
 }

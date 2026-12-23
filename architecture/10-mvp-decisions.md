@@ -5,7 +5,7 @@ First working version (step A of the roadmap): the user asks, the assistant answ
 ## How to use it
 
 1. **Before** (optional): copy `architecture/context-template.md` to `~/.live-meeting/meetings/<meeting>/context.md` once the meeting folder exists, or just launch and create it right after. It is injected once, at the first message of each session.
-2. **Terminal 1**: `bin/meeting NAME` (starts the local transcriber if needed, then captures). Use headphones.
+2. **Terminal 1**: `bin/meeting NAME` (add `--mics all` to capture every physical microphone, `--list-mics` to see them; starts the local transcriber if needed, then captures). Use headphones.
 3. **Terminal 2**: `claude` from this repository. Ask your questions as usual. Approve the `live-meeting` MCP server the first time.
 4. **End**: Ctrl+C in terminal 1. The transcript stays in `~/.live-meeting/meetings/<date>_<NAME>/transcript.jsonl`.
 
@@ -36,6 +36,7 @@ Names that the transcriber distorts: add `"Correct name": ["bad variant", …]` 
 | 9 | Segments close on end-of-sentence punctuation, 3 s of silence, or 220 characters | `voxmlx-serve` streams token by token; the cursor needs stable units. | Fixed time windows. |
 | 10 | A meeting is **"live"** only if its transcript changed in the last 15 min | Prevents a stale transcript from leaking into unrelated Claude Code sessions. | Explicit start/stop command. |
 | 11 | Hook and MCP configured **at project level** (`.claude/settings.json`, `.mcp.json`), not globally | No change to the user's global configuration. Run `claude` from this repository during meetings. | Global hook: works from any folder, but touches `~/.claude/settings.json`. |
+| 13 | **Several microphones** at once (`--mics all` or a list); one track each, the first is `moi`, the others `micro <name>`. Virtual devices are skipped; indexes change with the devices plugged in, so the default is `default`, not a number | A room with several people or an iPhone as a second mic. The echo filter keeps one copy when two tracks hear the same speech (`autres` wins, between mics the longer text wins). | Mixing mics into one track (loses who is where). |
 | 12 | The hook **never blocks** a message: any error leads to exit 0 with no output | A broken hook must not stop the user working. | None. |
 
 ## Verified
@@ -48,6 +49,7 @@ Names that the transcriber distorts: add `"Correct name": ["bad variant", …]` 
 ## Not verified yet, to watch during the first real meeting
 
 - Quality on real conversation: several speakers on one side are all `autres`; overlapping speech; proper nouns beyond the vocabulary file.
+- Extra microphones: the iPhone (Continuity) mic opened but produced no text in a short test; each added mic adds a transcription stream.
 - Load: two transcription streams on the Mac while a video call runs (CPU/GPU, fan, call quality).
 - Long meetings: the transcript is never summarized; fine for about an hour (see `03`), no rolling summary yet.
 - Sleep, headphone changes mid-call: the process tap may need a restart of `bin/meeting`.
