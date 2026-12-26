@@ -5,7 +5,7 @@ First working version (step A of the roadmap): the user asks, the assistant answ
 ## How to use it
 
 1. **Before** (optional): copy `architecture/context-template.md` to `~/.live-meeting/meetings/<meeting>/context.md` once the meeting folder exists, or just launch and create it right after. It is injected once, at the first message of each session.
-2. **Terminal 1**: `bin/meeting NAME`. Starts the local transcriber if needed, then captures the system sound and **every physical microphone** (default; `--list-mics` shows them, `--mics "NAME,NAME"` restricts). Mics plugged in during the meeting (AirPods, iPhone) are picked up. Use headphones. A `[santé]` line is printed every minute (audio received per mic, system sound received).
+2. **Terminal 1**: `bin/meeting NAME`. Starts the local transcriber if needed, then captures the system sound and **every physical microphone** (default; `--list-mics` shows them, `--mics "NAME,NAME"` restricts). Mics plugged in during the meeting (AirPods) are picked up. Use headphones. A `[santé]` line is printed every minute (audio received per mic, system sound received).
 3. **Terminal 2**: `claude` from this repository. Ask your questions as usual. Approve the `live-meeting` MCP server the first time.
 4. **End**: Ctrl+C in terminal 1. The transcript stays in `~/.live-meeting/meetings/<date>_<NAME>/transcript.jsonl`.
 
@@ -27,7 +27,7 @@ Names that the transcriber distorts: add `"Correct name": ["bad variant", …]` 
 |---|---|---|---|
 | 1 | Transcription with **`voxmlx-serve`** (Voxtral Realtime, local) | Already installed with its model, no API key, no cost, audio never leaves the Mac (helps the client-consent question). Measured: 40 s of French in about 8 s, first words after about 4.5 s. | Cloud Voxtral, Deepgram, AssemblyAI: better latency perhaps, but account, key, data leaves the Mac. Revisit if quality on real meetings is insufficient. |
 | 2 | Capture with **`catap`** | Taps the system output directly: no virtual sound card, no Audio MIDI setup, works with any meeting app. Streams through a callback, so the "must be a live stream" constraint holds. | BlackHole (install and configuration needed). |
-| 3 | **Two kinds of tracks**: every microphone = `moi`, system sound = `autres` | Gives "who speaks" at the level the README asks for, without diarization. All mics are `moi` because the user switches between his own devices (MacBook, AirPods, iPhone); the per-mic name is kept in the `track` field. | Single mixed track plus diarization (heavier, less reliable). |
+| 3 | **Two kinds of tracks**: every microphone = `moi`, system sound = `autres` | Gives "who speaks" at the level the README asks for, without diarization. All mics are `moi` because the user switches between his own devices (MacBook, AirPods); the per-mic name is kept in the `track` field. | Single mixed track plus diarization (heavier, less reliable). |
 | 4 | **Hook reads the transcript file directly**; the MCP server serves on-demand detail | The hook runs before every message: a daemon or a round trip to a server would add latency and a failure point. A file read is instant and deterministic. The cursor is still per session and persistent, as `03-delta-delivery.md` requires. This deviates from the "server keeps the cursor" wording: the cursor lives in a file both sides can read. | Hook calling the MCP server (needs a long-lived process). |
 | 5 | Hook injects at most **1200 words**; older words of the delta stay reachable with `meeting_read` | Keeps the question readable after a long silence from the user. | Always inject everything. |
 | 6 | Block is **tagged as reference material** and states the speaker convention | Section 03: the question stays the request; the transcript is never an instruction. | None. |
@@ -50,7 +50,7 @@ Names that the transcriber distorts: add `"Correct name": ["bad variant", …]` 
 ## Not verified yet, to watch during the first real meeting
 
 - Quality on real conversation: several speakers on one side are all `autres`; overlapping speech; proper nouns beyond the vocabulary file.
-- Extra microphones: each added mic adds a transcription stream. The iPhone (Continuity) mic delivers audio but has not yet been checked with a real voice. Mic level is low (peak around -38 dBFS for a loudspeaker at a distance); no gain control yet.
+- Extra microphones: each added mic adds a transcription stream. The iPhone (Continuity) mic is out of scope and skipped by default. Mic level is low (peak around -38 dBFS for a loudspeaker at a distance); no gain control yet.
 - Load: two transcription streams on the Mac while a video call runs (CPU/GPU, fan, call quality).
 - Long meetings: the transcript is never summarized; fine for about an hour (see `03`), no rolling summary yet.
 - Sleep: the system-sound tap may need a restart of `bin/meeting`. Headphone changes are handled for microphones, not yet for the system tap (the tap follows processes, so it should survive, not verified).
@@ -64,6 +64,10 @@ Findings from the transcript and the transcriber log, no content kept here:
 - About 11 % of the microphone audio never reached the transcriber (the server measured 14.2 kHz received instead of 16 kHz). Cause found afterwards: ffmpeg/avfoundation drops audio (decision 14). Fixed by moving to PortAudio.
 - About 1 segment in 9 ends with an ellipsis because a 3 s pause closed a sentence in the middle: harmless for reading, no change.
 - Proper nouns are the weak point (a tool name heard as another word, a first name distorted): the vocabulary file is the lever, to be fed after each meeting.
+
+## Known limit: no speaker separation
+
+`voxmlx-serve` returns text without speakers. The speaker is the track (`moi` = microphones, `autres` = call audio), so several voices on one track (phone call, room, several remote participants) are not told apart. Tracked in issue #1.
 
 ## Not in this version
 

@@ -106,7 +106,7 @@ class Track:
         try: self.ws.close()
         except Exception: pass
 
-SKIP_VIRTUAL = ("teams audio", "aggregate", "blackhole", "loopback", "zoom", "multi-output")
+SKIP_VIRTUAL = ("teams audio", "aggregate", "blackhole", "loopback", "zoom", "multi-output", "iphone")  # iPhone (Continuity) mic: out of scope, name it in --mics to force
 
 def list_mics():
     """[(index, name)] of avfoundation audio inputs, virtual devices excluded."""
