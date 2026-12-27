@@ -18,6 +18,10 @@
 
 To compare on a sample of real meetings: error rate on proper nouns, voice separation, latency, cost.
 
+## What is used (2026-12)
+
+**Mistral realtime transcription** (`voxtral-mini-transcribe-realtime-3`), through the live server. Measured on a two-voice test in French: first words about 1.5 s after speech, speaker changes detected correctly (`diarize`), and the shared vocabulary passed as `context_bias` fixed the project and client names. The engine also accepts `speaker_references` (to name voices) and `target_streaming_delay_ms`; neither is used yet. Weak spot seen in the test: numbers ("12 000 euros" heard as "80 000 000"). The local engine (`voxmlx`) remains the fallback of the local mode.
+
 ## Handling ambiguous names
 
 Provide a **list of variants** per entity (client, project, person): "badly transcribed variant → correct name". The list serves twice: correcting the text, and triggering the profile lookup when a name is mentioned.

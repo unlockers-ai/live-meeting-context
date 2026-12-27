@@ -1,0 +1,35 @@
+# Live meeting transcription (live-transcription.unlockers.ai). See README.md.
+services:
+  live-transcription:
+    build: .
+    image: live-transcription:local
+    container_name: live-transcription
+    restart: unless-stopped
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+    env_file: .env          # MISTRAL_API_KEY, written on the server only
+    environment:
+      SPEAKR_URL: https://transcription.unlockers.ai
+      RETENTION_DAYS: "30"
+    volumes:
+      - data:/data
+    tmpfs:
+      - /tmp
+    networks:
+      - web
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  data:
+
+networks:
+  web:
+    external: true

@@ -29,7 +29,7 @@ This is a building block, not a closed product: you start a session, and it bene
 
 ## The two key ideas
 
-**1. It listens in parallel with the meeting, by any means, as long as it streams.** The audio is captured next to the call, not inside it, so it works with **any meeting software**: Meet, Teams, Zoom, a phone call, an in-person meeting. No plugin, no integration with each vendor. How the sound is captured does not matter (the Mac's system sound plus microphone, a virtual sound card, a phone relay, a room microphone, a pendant). **The only constraint is that the audio arrives as a live stream**, so it can be transcribed while the meeting is still going on. Details in [`architecture/01-audio-capture.md`](architecture/01-audio-capture.md).
+**1. It listens in parallel with the meeting, by any means, as long as it streams.** (In production this is `speakr-rec`, already installed on the team's Macs, which sends what it records.) The audio is captured next to the call, not inside it, so it works with **any meeting software**: Meet, Teams, Zoom, a phone call, an in-person meeting. No plugin, no integration with each vendor. How the sound is captured does not matter (the Mac's system sound plus microphone, a virtual sound card, a phone relay, a room microphone, a pendant). **The only constraint is that the audio arrives as a live stream**, so it can be transcribed while the meeting is still going on. Details in [`architecture/01-audio-capture.md`](architecture/01-audio-capture.md).
 
 **2. A hook and an MCP server bring only what is new into the chat.** Before each message you send, a small hook asks a transcription server (exposed over MCP) "what was said since my last message?". The server remembers where each conversation stopped, so the assistant receives only the new part, tagged as meeting context and placed after your question. No duplicates, no repeated cost, and your question never gets drowned in a wall of transcript. If nothing was said, the message goes out unchanged.
 
@@ -54,15 +54,20 @@ Both rest on the same base: capture the meeting, turn it into text, link it to w
 
 ## Try it
 
-A first working version runs locally on a Mac (macOS 14.2 or later, Apple silicon). It needs `uv`, `node` 24 or later, `ffmpeg`, the `claude` CLI, and two tools installed with `uv tool`: [`catap`](https://pypi.org/project/catap/) (captures the system sound) and `voxmlx` (local Voxtral transcription, model downloaded on first use). Everything stays on the machine.
+The live version runs in production: `speakr-rec` on the Mac streams the sound it is recording to a small server, which transcribes it with Mistral in real time (with the speakers told apart) and keeps the text for a month. The final recording goes to Speakr as before, which stays the one permanent record. Design and reasons: [`architecture/11-live-server.md`](architecture/11-live-server.md).
 
-1. **Prepare** (optional). Put what is known before the meeting in `context.md` inside the meeting folder (template: [`architecture/context-template.md`](architecture/context-template.md)). It is injected once, at your first message.
-2. **Terminal 1, start listening**: `bin/meeting NAME`. It starts the local transcriber if needed, then captures the system sound and **every microphone** (MacBook, AirPods; a mic plugged in later is picked up). Use headphones. Allow the microphone and system audio if macOS asks. A `[santé]` line each minute tells you how much audio arrives.
-3. **Terminal 2, ask questions**: run `claude` from this repository. Approve the `live-meeting` MCP server the first time. Ask as usual: what was said since your last message is added automatically.
-4. **Stop**: Ctrl+C in terminal 1. The transcript stays in `~/.live-meeting/meetings/<date>_<NAME>/transcript.jsonl`.
-5. **Names the transcriber gets wrong**: add `"Correct name": ["bad variant", …]` to `~/.live-meeting/vocab.json`, read when the capture starts.
+1. **Once**, create a personal Speakr API token with the **read** scope (Speakr → account settings → API tokens). In `~/.config/speakr-rec/config`, set `LIVE_TRANSCRIPTION=1` and `LIVE_TOKEN=<that token>`, and install `speakr-rec` again (`ai-augmented-company`, `deploy/speakr/mac-recorder/install.sh`). It needs macOS 14.2 or later, and nothing runs locally besides `speakr-rec`.
+2. **Prepare** (optional). Write what is known before the meeting in `~/speakr-rec/context.md`. It is given once to each conversation.
+3. **Start recording** with the usual `speakr-rec` key. Live transcription starts with it. Allow the microphone and system audio if macOS asks.
+4. **Ask questions** in `claude` run from this repository: what was said since your last message is added automatically, with speakers ("moi", "autres 1", "autres 2"). Any other Claude can read the same meeting through the MCP connector `https://rest-mcp.unlockers.ai/live-transcription/mcp` (header `Authorization: Bearer <token>`).
+5. **Stop recording**. The audio goes to Speakr as usual; the live text stays 30 days, then disappears.
+6. **Names the transcriber gets wrong**: add them to the shared vocabulary (`PUT /v1/vocabulary`, `{"Correct name": ["wrong variant"]}`; see [`server/README.md`](server/README.md)).
 
-Only run it in meetings whose participants know they are transcribed. The reasons for each choice, and what was measured, are in [`architecture/10-mvp-decisions.md`](architecture/10-mvp-decisions.md). Making it work on other people's machines is tracked in the issues.
+Only use it in meetings whose participants know they are transcribed. The audio goes through our server to Mistral and is never stored by us; the text is kept 30 days.
+
+**Local mode** (no server, everything on the Mac with a local transcriber): `bin/meeting NAME`, then `claude` from this repository without `LIVE_TOKEN`. Steps and measurements: [`architecture/10-mvp-decisions.md`](architecture/10-mvp-decisions.md).
+
+Making it easy for other people at Unlockers (installer, a plugin for the hook) is tracked in the issues.
 
 ## Ground rules
 
@@ -106,5 +111,7 @@ The full list is in `architecture/08-open-questions.md`.
 | `architecture/07-rights-and-privacy.md` | Consent, access rights, data |
 | `architecture/08-open-questions.md` | What is still to settle, roadmap |
 | `architecture/09-usage-examples.md` | Usage examples, kept apart |
-| `architecture/10-mvp-decisions.md` | The first working version: how to run it, choices and reasons |
+| `architecture/10-mvp-decisions.md` | The first working version, all local: how to run it, choices and reasons |
+| `architecture/11-live-server.md` | The version in production: live server, Mistral realtime, `speakr-rec`, choices and reasons |
+| `server/` | The live server (code, tests, deployment) |
 | `architecture/diagrams/` | Sources (`.mmd`) and images (`.png`) of the diagrams |

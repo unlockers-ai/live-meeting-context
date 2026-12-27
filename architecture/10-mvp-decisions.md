@@ -1,5 +1,7 @@
 # 10 · MVP: what was built, what was chosen, and why
 
+> **Superseded for normal use** by the live server ([`11-live-server.md`](11-live-server.md)). Kept as the local mode and for the measurements in it (microphone capture, echo filter, first real meeting).
+
 First working version (step A of the roadmap): the user asks, the assistant answers with the live meeting in context. Everything runs on the Mac, nothing leaves it.
 
 ## How to use it

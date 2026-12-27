@@ -2,6 +2,8 @@
 
 Technical part. For the problem and the vision in plain language, see `README.md`.
 
+> **Status**: the pipeline described here runs in production (live server, Mistral realtime transcription, `speakr-rec` as the capture). What is built and why: [`11-live-server.md`](11-live-server.md). The all-local first version: [`10-mvp-decisions.md`](10-mvp-decisions.md).
+
 ## Diagram
 
 ![Flow of a meeting: preparation before, capture and transcription during, delivery of what is new to the agent](diagrams/meeting-flow.png)

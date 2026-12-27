@@ -66,6 +66,10 @@ Lightweight variant: the hook injects only **one line** ("4,000 new words since 
 2. Move to **C + D**: the server keeps the cursor and the detail, the hook injects one line and the tail of the transcript in a labeled block.
 3. Add **B** if meetings become long.
 
+## What was built
+
+Options C and D together, with the cursor on a **server** rather than a file: `POST /v1/live/delta {session}` returns what is new for that conversation and advances its cursor; the Claude Code hook calls it before each message (2.5 s timeout, never blocks), and the same operation is an MCP tool for clients without hooks. "Give me everything again" is `GET /v1/meetings/{id}/segments?after=0`. See [`11-live-server.md`](11-live-server.md).
+
 ## To verify
 
 - Actual size of the transcript on typical meetings (observed words per minute).

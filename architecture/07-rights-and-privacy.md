@@ -26,6 +26,14 @@ To define:
 - Local processing or at a provider for transcription and the model; some tools offer on-device recognition.
 - Tie each transcript to the date, the client and the attendees, without which they are unusable and hard to delete.
 
+## Where the data goes (live server)
+
+- **Audio**: from the Mac to our server over TLS, relayed to Mistral for transcription, never written to disk on our side. The final recording is uploaded to Speakr by `speakr-rec`, as before.
+- **Text**: stored by the live server for 30 days after the last activity, tied to the Speakr user who started the meeting; nobody else can read it. It disappears when the server next wakes for new work after that (no scheduler: if nobody uses it, old text stays until the next use). A meeting can be deleted at once (`DELETE /v1/meetings/{id}`).
+- **Mistral**: the same account and provider that already transcribe the recordings in Speakr. Check its data-retention terms for the realtime service before the first client meeting.
+- **Credential**: a personal Speakr API token (read scope), checked against Speakr, never stored by the live server.
+- Still to settle: the notice to give participants, and each large client's position.
+
 ## Pendants and Bluetooth
 
 A demo project showed that several pendants broadcast audio over Bluetooth without authentication. To be checked before any use during client exchanges.
