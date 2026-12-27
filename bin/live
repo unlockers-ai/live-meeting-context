@@ -1,8 +1,0 @@
-#!/bin/sh
-# Turn the live-meeting hook on or off for every Claude Code session (any folder). Usage: live on|off|status
-F="$HOME/.live-meeting/hook-on"
-case "$1" in
-  on) mkdir -p "$HOME/.live-meeting" && touch "$F" && echo "live: on (the next message in any claude session gets the meeting text)";;
-  off) rm -f "$F" && echo "live: off";;
-  *) [ -f "$F" ] && echo "live: on" || echo "live: off";;
-esac

@@ -46,13 +46,15 @@ async function remote(live: { url: string; token: string }, sessionId: string) {
 }
 
 async function main() {
-  // On demand: the hook is installed for every folder but silent unless `bin/live on` created this flag.
-  if (!existsSync(join(homedir(), ".live-meeting", "hook-on"))) return;
+  // On demand, per session: only a claude started as `LIVE_SESSION=<name> claude` gets the meeting text.
+  // The name is the cursor key on the server: reuse it to keep your place, change it to start over.
+  const liveName = process.env.LIVE_SESSION;
+  if (!liveName) return;
   const input = JSON.parse(await new Promise<string>((res) => {
     let b = ""; process.stdin.on("data", (d) => (b += d)); process.stdin.on("end", () => res(b));
   }));
   const live = liveToken();
-  if (live) return remote(live, input.session_id ?? "default");
+  if (live) return remote(live, liveName);
   // No token: local mode, reads the transcript written by capture/capture.py on this machine
   const dir = currentMeeting();
   if (!dir || !isLive(dir)) return;
