@@ -46,6 +46,8 @@ async function remote(live: { url: string; token: string }, sessionId: string) {
 }
 
 async function main() {
+  // On demand: the hook is installed for every folder but silent unless `bin/live on` created this flag.
+  if (!existsSync(join(homedir(), ".live-meeting", "hook-on"))) return;
   const input = JSON.parse(await new Promise<string>((res) => {
     let b = ""; process.stdin.on("data", (d) => (b += d)); process.stdin.on("end", () => res(b));
   }));

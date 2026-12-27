@@ -1,12 +1,5 @@
 {
-  "hooks": {
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          { "type": "command", "command": "node \"$CLAUDE_PROJECT_DIR/src/hook.ts\"" }
-        ]
-      }
-    ]
-  },
-  "enabledMcpjsonServers": ["live-meeting"]
+  "enabledMcpjsonServers": [
+    "live-meeting"
+  ]
 }
