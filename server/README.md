@@ -33,7 +33,7 @@ Production: https://live-transcription.unlockers.ai. Spec: `/openapi.json`. MCP 
 ./deploy.sh key < file   # or give another key on stdin
 ```
 
-Settings (environment, defaults in `compose.yaml` and `src/config.ts`): `RETENTION_DAYS` (30), `MAX_AUDIO_SECONDS_PER_TRACK` (14400), `GATE_RMS` (25), `GATE_HANGOVER_MS` (3000), `MISTRAL_REALTIME_MODEL`, `LANGUAGE` (fr). The key lives only in `.env` on the server (mode 600).
+Settings (environment, defaults in `compose.yaml` and `src/config.ts`): `RETENTION_DAYS` (30), `MAX_AUDIO_SECONDS_PER_TRACK` (7200), `GATE_RMS` (25), `GATE_HANGOVER_MS` (3000), `MISTRAL_REALTIME_MODEL`, `LANGUAGE` (fr). The key lives only in `.env` on the server (mode 600).
 
 Data: SQLite in the `live-transcription_data` volume. Text only, never audio. Old meetings are removed when the server wakes for new work, at most once an hour.
 
