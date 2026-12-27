@@ -59,7 +59,17 @@ The live version runs in production: `speakr-rec` on the Mac streams the sound i
 1. **Once**, create a personal Speakr API token with the **read** scope (Speakr → account settings → API tokens). In `~/.config/speakr-rec/config`, set `LIVE_TRANSCRIPTION=1` and `LIVE_TOKEN=<that token>`, and install `speakr-rec` again (`ai-augmented-company`, `deploy/speakr/mac-recorder/install.sh`). It needs macOS 14.2 or later, and nothing runs locally besides `speakr-rec`.
 2. **Prepare** (optional). Write what is known before the meeting in `~/speakr-rec/context.md`. It is given once to each conversation.
 3. **Start recording** with the usual `speakr-rec` key. Live transcription starts with it. Allow the microphone and system audio if macOS asks.
-4. **Ask questions** in a `claude` started with a name: `LIVE_SESSION=prep claude` (the name keys your place in the transcript on the server: same name, same cursor, even after a restart; no variable, no injection; the hook is installed once in `~/.claude/settings.json`): what was said since your last message is added automatically, with speakers ("moi", "autres 1", "autres 2"). Any other Claude can read the same meeting through the MCP connector `https://rest-mcp.unlockers.ai/live-transcription/mcp` (header `Authorization: Bearer <token>`).
+4. **Start Claude Code in live mode**, from any folder, with a session name:
+
+   ```bash
+   LIVE_SESSION=prep claude
+   ```
+
+   - The name is your place in the transcript, kept on the server: same name = same place, even after a restart; a new name starts over and gives the context again.
+   - Without `LIVE_SESSION`, a `claude` session gets nothing: live mode is chosen per session, never global.
+   - Each message then carries what was said since the previous one, with speakers ("moi", "autres 1", "autres 2"). Ask in plain words ("what did they agree on?", "summarize the last ten minutes").
+   - One-time setup of the hook: in `~/.claude/settings.json`, under `hooks.UserPromptSubmit`, add the command `node <path to this repository>/src/hook.ts`. It stays silent without `LIVE_SESSION`.
+   - Another Claude (claude.ai, etc.) reads the same meeting through the MCP connector `https://rest-mcp.unlockers.ai/live-transcription/mcp` (header `Authorization: Bearer <token>`): call `live-transcription_liveDelta` with a `session` name of your choice.
 5. **Stop recording**. The audio goes to Speakr as usual; the live text stays 30 days, then disappears.
 6. **Names the transcriber gets wrong**: add them to the shared vocabulary (`PUT /v1/vocabulary`, `{"Correct name": ["wrong variant"]}`; see [`server/README.md`](server/README.md)).
 
