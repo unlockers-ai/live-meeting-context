@@ -10,9 +10,9 @@
 
 > **You:** Did they say that last time?
 >
-> **Assistant:** **No.** In the 12 Nov meeting and in Marc's email of 3 Dec, the freeze was **the 1st**. Today's date is **two weeks later**, and it moves delivery from 20 Jan to **3 Feb**. *(just now, 14:32)*
+> **Assistant:** **No.** In the 12 Nov meeting and in Marc's email of 3 Dec, the freeze was **the 1st**. The 15th is **two weeks later**: delivery slips from 20 Jan to **3 Feb**. *(said at 14:32)*
 
-Five lines typed, one answer in seconds, nothing explained, nothing pasted: the assistant had the call in progress **and** everything known before it.
+Six words typed, an answer in seconds, nothing explained, nothing pasted: the assistant had the call in progress **and** everything known before it.
 
 ![The concept: an assistant that knows the context from before and during the meeting](architecture/diagrams/concept.png)
 
