@@ -4,11 +4,15 @@
 
 **What is said in a meeting is automatically available in your conversation with an AI assistant**, on top of everything that was already known before the meeting.
 
-For example, in the middle of a client call, you type in the chat:
+## In 10 seconds
 
-> **You:** "Did we already cover this in a previous meeting?"
+*Mid-call. The client has just said: "We'd rather freeze the scope on the 15th."*
 
-The assistant answers with the *entire current meeting* already in context: what was said five minutes ago, who said it, and what the earlier meetings and emails with this client say. You explain nothing, you paste nothing, and you never leave the call.
+> **You:** Did they say that last time?
+>
+> **Assistant:** **No.** In the 12 Nov meeting and in Marc's email of 3 Dec, the freeze was **the 1st**. Today's date is **two weeks later**, and it moves delivery from 20 Jan to **3 Feb**. *(just now, 14:32)*
+
+Five lines typed, one answer in seconds, nothing explained, nothing pasted: the assistant had the call in progress **and** everything known before it.
 
 ![The concept: an assistant that knows the context from before and during the meeting](architecture/diagrams/concept.png)
 
