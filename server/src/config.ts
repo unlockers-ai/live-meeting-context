@@ -27,7 +27,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     speakrUrl: (env.SPEAKR_URL ?? "https://transcription.unlockers.ai").replace(/\/$/, ""),
     language: env.LANGUAGE ?? "fr",
     retentionDays: num("RETENTION_DAYS", 30),
-    maxAudioSecondsPerTrack: num("MAX_AUDIO_SECONDS_PER_TRACK", 2 * 3600),
+    maxAudioSecondsPerTrack: num("MAX_AUDIO_SECONDS_PER_TRACK", 3 * 3600),
     gateRms: num("GATE_RMS", 25),
     gateHangoverMs: num("GATE_HANGOVER_MS", 3000),
     liveWindowSeconds: num("LIVE_WINDOW_SECONDS", 900),

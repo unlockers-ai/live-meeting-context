@@ -4,7 +4,7 @@
 
 - **Host tool**: Claude Code for the hook; any Claude through the MCP connector (decision in `11-live-server.md`).
 - **Transcription quality and engine**: Mistral realtime with speakers and a shared vocabulary; numbers and proper names remain the weak spot.
-- **Latency and cost**: latency is seconds; the cost per audio minute still has to be read on the Mistral account (the server gates silence and caps each track at 2 h).
+- **Latency and cost**: latency is seconds; the cost per audio minute still has to be read on the Mistral account (the server gates silence and caps each track at 3 h).
 - **Speakr**: its maintainer is building near-live transcription (upstream discussion murtaza-nasir/speakr#919); streaming is not planned. Revisit when it ships.
 
 ## Open questions

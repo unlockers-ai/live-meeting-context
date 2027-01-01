@@ -1,10 +1,6 @@
 # Live Meeting Context
 
-## The idea in one sentence
-
-**What is said in a meeting is automatically available in your conversation with an AI assistant**, on top of everything that was already known before the meeting.
-
-## In 10 seconds
+**What is said in a meeting is available in your AI assistant's chat while the meeting is still going on**, on top of everything you already knew before it.
 
 *Mid-call. The client has just said: "We'd rather freeze the scope on the 15th."*
 
@@ -14,118 +10,48 @@
 
 Six words typed, an answer in seconds, nothing explained, nothing pasted: the assistant had the call in progress **and** everything known before it.
 
-![The concept: an assistant that knows the context from before and during the meeting](architecture/diagrams/concept.png)
+## Works with any meeting
 
-## The problem
+The sound is captured **next to the call, not inside it**: Meet, Teams, Zoom, a phone call on the loudspeaker, a meeting in a room. No bot in the participant list, no plugin, no integration with any vendor.
 
-An AI assistant knows nothing about the meeting in progress. To ask it anything, you have to explain the context first, which makes you drop out of the meeting. So you skip it, or put it off.
+## What this repository is
 
-## The solution
+A thin layer around three things:
 
-The assistant **knows the natural context of the meeting**, without being told:
-
-- **before**: the topic, the attendees, the client, the emails exchanged, everything known about the account;
-- **during**: everything that has been said since the start, updated continuously.
-
-You then ask it a question as you would ask someone who followed everything. It answers using that context, cites its sources, and says so when it doesn't know.
-
-This is a building block, not a closed product: you start a session, and it benefits from all that context. It works for any kind of meeting; only what the assistant knows beforehand changes.
-
-## The two key ideas
-
-**1. It listens in parallel with the meeting, by any means, as long as it streams.** (In production this is `speakr-rec`, already installed on the team's Macs, which sends what it records.) The audio is captured next to the call, not inside it, so it works with **any meeting software**: Meet, Teams, Zoom, a phone call, an in-person meeting. No plugin, no integration with each vendor. How the sound is captured does not matter (the Mac's system sound plus microphone, a virtual sound card, a phone relay, a room microphone, a pendant). **The only constraint is that the audio arrives as a live stream**, so it can be transcribed while the meeting is still going on. Details in [`architecture/01-audio-capture.md`](architecture/01-audio-capture.md).
-
-**2. A hook and an MCP server bring only what is new into the chat.** Before each message you send, a small hook asks a transcription server (exposed over MCP) "what was said since my last message?". The server remembers where each conversation stopped, so the assistant receives only the new part, tagged as meeting context and placed after your question. No duplicates, no repeated cost, and your question never gets drowned in a wall of transcript. If nothing was said, the message goes out unchanged.
+- **[`speakr-rec`](https://github.com/unlockers-ai/ai-augmented-company/tree/main/deploy/speakr/mac-recorder)**, the recorder already on our Macs (system sound + microphones). A small extension streams what it records.
+- **A live server** (`server/`): receives the audio, transcribes it in real time with the speakers told apart, keeps the text, and serves it through a REST API and MCP tools. It can run **locally or remotely**; ours is just one deployment, any server speaking the same API works (`LIVE_URL`).
+- **A hook and an MCP endpoint** that bring only **what is new** into the chat, once per message. The server remembers where each conversation stopped.
 
 ![Sequence: the hook asks the server what is new before each message](architecture/diagrams/delta-delivery.png)
 
-The full reasoning, the options considered and the comparison are in [`architecture/03-delta-delivery.md`](architecture/03-delta-delivery.md).
+## Which assistant
 
-## A variant: the assistant that listens all the time
-
-There are two ways to do this. They work differently and can be combined:
-
-| | This project: the user initiates | Variant: the proactive assistant |
-|---|---|---|
-| Who triggers it? | The user asks a question | The assistant listens continuously and proposes suggestions on its own |
-| Meeting context | Added at the moment of the question | Followed continuously, with no action from the user |
-| What you get | An answer on demand | Suggestions in a separate chat window, as the meeting unfolds |
-| Main risk | None, as long as you don't ask | Showing too many suggestions and getting ignored |
-
-![Reactive and proactive: one shared foundation, two triggers](architecture/diagrams/reactive-vs-proactive.png)
-
-Both rest on the same base: capture the meeting, turn it into text, link it to what was known before. The proactive variant comes on top, once the first one has proven itself. Details in `architecture/05-triggers-and-proactivity.md`.
+The default is **Claude Code**, with a hook that adds the new text before each message. The adherence is minimal: one line in its settings, then a session name at launch. Any other assistant that supports MCP (Claude Desktop, claude.ai, ChatGPT, Copilot) can read the same meeting by asking the server for what is new: [`architecture/12-other-assistants-and-proactive.md`](architecture/12-other-assistants-and-proactive.md).
 
 ## Try it
 
-The live version runs in production: `speakr-rec` on the Mac streams the sound it is recording to a small server, which transcribes it with Mistral in real time (with the speakers told apart) and keeps the text for a month. The final recording goes to Speakr as before, which stays the one permanent record. Design and reasons: [`architecture/11-live-server.md`](architecture/11-live-server.md).
+```bash
+speakr-rec start                          # 1. record the meeting (tell the participants)
+LIVE_SESSION=acme-kickoff claude \
+  "Context: read ~/clients/acme/CONTEXT.md first."   # 2. your assistant, with your own data
+speakr-rec stop                           # 3. when the meeting ends
+```
 
-1. **Once**, create a personal Speakr API token with the **read** scope (Speakr → account settings → API tokens). In `~/.config/speakr-rec/config`, set `LIVE_TRANSCRIPTION=1` and `LIVE_TOKEN=<that token>`, and install `speakr-rec` again (`ai-augmented-company`, `deploy/speakr/mac-recorder/install.sh`). It needs macOS 14.2 or later, and nothing runs locally besides `speakr-rec`.
-2. **Prepare** (optional). Write what is known before the meeting in `~/speakr-rec/context.md`. It is given once to each conversation.
-3. **Start recording** with the usual `speakr-rec` key. Live transcription starts with it. Allow the microphone and system audio if macOS asks.
-4. **Start Claude Code in live mode**, from any folder, with a session name:
-
-   ```bash
-   LIVE_SESSION=prep claude
-   ```
-
-   - The name is your place in the transcript, kept on the server: same name = same place, even after a restart; a new name starts over and gives the context again.
-   - Without `LIVE_SESSION`, a `claude` session gets nothing: live mode is chosen per session, never global.
-   - Each message then carries what was said since the previous one, with speakers ("moi", "autres 1", "autres 2"). Ask in plain words ("what did they agree on?", "summarize the last ten minutes").
-   - One-time setup of the hook: in `~/.claude/settings.json`, under `hooks.UserPromptSubmit`, add the command `node <path to this repository>/src/hook.ts`. It stays silent without `LIVE_SESSION`.
-   - Another Claude (claude.ai, etc.) reads the same meeting through the MCP connector `https://rest-mcp.unlockers.ai/live-transcription/mcp` (header `Authorization: Bearer <token>`): call `live-transcription_liveDelta` with a `session` name of your choice.
-5. **Stop recording**. The audio goes to Speakr as usual; the live text stays 30 days, then disappears.
-6. **Names the transcriber gets wrong**: add them to the shared vocabulary (`PUT /v1/vocabulary`, `{"Correct name": ["wrong variant"]}`; see [`server/README.md`](server/README.md)).
-
-Only use it in meetings whose participants know they are transcribed. The audio goes through our server to Mistral and is never stored by us; the text is kept 30 days.
-
-**Local mode** (no server, everything on the Mac with a local transcriber): `bin/meeting NAME`, then `claude` from this repository without `LIVE_TOKEN`. Steps and measurements: [`architecture/10-mvp-decisions.md`](architecture/10-mvp-decisions.md).
-
-Making it easy for other people at Unlockers (installer, a plugin for the hook) is tracked in the issues.
+Then just ask: "what did they agree on?". Step 2 is where you give the session its power: point it at your history with this client or project (files, a folder, a link, or add it during the session). Details, install, configuration and examples: **[`docs/setup.md`](docs/setup.md)**.
 
 ## Ground rules
 
-- **You ask the question, the assistant already has the context.**
-- **It cites its sources**, so you can check in one click.
-- **It admits when it doesn't know.**
-- **Nobody is invited into the meeting.** No bot in the participant list: listening happens next to the call, not inside it.
-- **One shared foundation for all meetings.**
-- **Later, and in moderation**, the assistant may offer suggestions on its own. It never interrupts: suggestions appear in a separate chat window that only you see, nobody else in the meeting does, and it never speaks out loud. Most of the time it shows nothing.
-
-## How we build it, step by step
-
-1. **Record and transcribe our own meetings**, with the participants' knowledge. We then build on real material.
-2. **Prepare a meeting automatically** from the calendar.
-3. **Follow the meeting live** and let people ask the assistant questions.
-4. **Let it offer things on its own**, when relevant.
-
-## What already exists
-
-Tools sold today provide live assistance, mostly for sales and customer support, based on situations planned in advance. I haven't found a tool that simply injects the meeting into the conversation you already have with your assistant, together with the context known beforehand. Details in `architecture/06-state-of-the-art.md`.
-
-## Still to decide
-
-- Will clients accept having their meetings transcribed by an AI?
-- Who feeds the shared memory, and with what review?
-- Which tool should run the assistant?
-
-The full list is in `architecture/08-open-questions.md`.
+- You ask; the assistant already has the context, **cites its sources** and **admits when it doesn't know**.
+- **Nobody is invited into the meeting.** Only use it where participants know they are transcribed ([`07-rights-and-privacy`](architecture/07-rights-and-privacy.md)).
+- **Later, in moderation**, the assistant may suggest things on its own, in a separate window only you see ([`12`](architecture/12-other-assistants-and-proactive.md)).
 
 ## Going further
 
 | File | Contents |
 |---|---|
-| `architecture/00-overview.md` | Diagram, components, the flow of a meeting, decisions to make |
-| `architecture/01-audio-capture.md` | How to capture the meeting audio |
-| `architecture/02-transcription.md` | How to turn audio into text in real time |
-| `architecture/03-delta-delivery.md` | How to give the assistant only what is new, without drowning it |
-| `architecture/04-session-preparation.md` | From the invitation to an assistant that is already informed |
-| `architecture/05-triggers-and-proactivity.md` | When the assistant should offer a suggestion |
-| `architecture/06-state-of-the-art.md` | Existing products, concrete cases, sources |
-| `architecture/07-rights-and-privacy.md` | Consent, access rights, data |
-| `architecture/08-open-questions.md` | What is still to settle, roadmap |
-| `architecture/09-usage-examples.md` | Usage examples, kept apart |
-| `architecture/10-mvp-decisions.md` | The first working version, all local: how to run it, choices and reasons |
-| `architecture/11-live-server.md` | The version in production: live server, Mistral realtime, `speakr-rec`, choices and reasons |
-| `server/` | The live server (code, tests, deployment) |
-| `architecture/diagrams/` | Sources (`.mmd`) and images (`.png`) of the diagrams |
+| `docs/setup.md` | Install, configuration, live mode, giving the session your data |
+| `server/README.md` | The live server: API, deployment, settings |
+| `architecture/00-overview.md` … `09` | Design: capture, transcription, delta delivery, preparation, proactivity, state of the art, privacy, open questions, usage examples |
+| `architecture/10-mvp-decisions.md` | The first, all-local version, with measurements |
+| `architecture/11-live-server.md` | The live server: choices and reasons |
+| `architecture/12-other-assistants-and-proactive.md` | Other assistants; listening continuously |
